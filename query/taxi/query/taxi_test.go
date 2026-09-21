@@ -3,6 +3,7 @@ package taxi
 import (
 	"log"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/CS-551/HoloStream/api/dataflow"
@@ -115,4 +116,31 @@ func TestTaxiCorrectness(t *testing.T) {
 
 func TaxiTest() *dataflow.Dataflow {
 	return CreateTaxiDataFlow(400)
+}
+
+// [PA2 Bonus] Check that the taxi dataflow uses ListState as the accumulator
+func TestTaxiUsesListState(t *testing.T) {
+	df := CreateTaxiDataFlow(400)
+	if len(df.Operators) == 0 {
+		t.Fatalf("Dataflow has no operators")
+	}
+
+	// The state type of a stateful operator is a generic type parameter, so it
+	// shows up in the operator's reflected type name, e.g.
+	//   *dataflow.TumblingWindow[..., *stateType.ListState[...]]
+	found := false
+	seen := make([]string, 0, len(df.Operators))
+	for name, op := range df.Operators {
+		typeName := reflect.TypeOf(op).String()
+		seen = append(seen, name+": "+typeName)
+		if strings.Contains(typeName, "stateType.ListState[") {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf(
+			"No operator uses ListState as its state type. Operators:\n  %s",
+			strings.Join(seen, "\n  "),
+		)
+	}
 }

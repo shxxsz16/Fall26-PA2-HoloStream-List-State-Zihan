@@ -210,24 +210,31 @@ StateService correctly, including:
 ## Submission
 
 - Do not modify the provided skeleton outside `TODO: your code here`.
-- Submit **only** `listState.go` to Gradescope.
+- Submit `listState.go` to Gradescope. This is worth **100 points**.
+- Optionally, also submit `taxi.go` in the **same** Gradescope submission for
+	the bonus described below.
 
 
+## Bonus (10 points): Re-implement PS1 Taxi Query using `ListState`
 
-## Bonus (10%): Re-implement PS1 Taxi Query using `ListState`
-
-If you rewrite your PS1 taxi query (TumblingWindow2) to use the `ListState` you implemented here
-(instead of a `ValueState` accumulator where applicable), you will receive **10%
-bonus credit**.
+If you rewrite your PS1 taxi query (TumblingWindow2) to use the `ListState` you
+implemented here (instead of a `ValueState` accumulator where applicable), you
+will receive **10 bonus points** on top of PA2 score.
 
 ### Bonus grading
 
-- We will use the **same PS1 end-to-end test** (`taxi_test.go`) to grade the
-	bonus version.
-- The bonus must still produce the exact same PS1 outputs.
-- There will be a separate PS2-Bonus Gradescope submission link: only submit the `taxi.go` file. 
+The bonus is graded by two tests in `taxi_test.go`, you receive the 10 points only if **both** pass.
 
-To run the PS1 test locally:
+- `TestTaxiCorrectness`: the same PS1 end-to-end test. Your query must
+	produce the exact same PS1 outputs.
+- `TestTaxiUsesListState`: checks that at least one operator in your dataflow
+	uses `ListState` as its state type. A correct query that only uses
+	`ValueState` will pass `TestTaxiCorrectness` but receive **0** bonus points.
+
+Your `taxi.go` is compiled against **your own** `listState.go`, so the bonus
+also depends on your `ListState` implementation working.
+
+To run the bonus tests locally:
 
 ```bash
 go test -v ./query/taxi/query
